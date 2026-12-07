@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Pembuat Link Undangan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--em:#0a3d31;--gold:#d4b36a;--gold-deep:#a8863f;--ivory:#f7f1e3}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--ivory);color:#10261f;font-family:"Jost",system-ui,sans-serif;line-height:1.5}
+    main{max-width:860px;margin:0 auto;padding:2rem 1.2rem 4rem}
+    h1{font-family:"Cormorant Garamond",serif;font-weight:600;color:var(--em);font-size:2rem;margin:0 0 .3rem}
+    p.lead{margin:0 0 1.5rem;color:#5b6b63}
+    label{display:block;font-weight:500;margin:1.1rem 0 .35rem}
+    textarea,input{width:100%;padding:.75rem .9rem;border:1px solid var(--gold-deep);background:#fffdf7;font:inherit;border-radius:2px}
+    textarea{min-height:150px;resize:vertical}
+    small{color:#5b6b63}
+    button{font:inherit;cursor:pointer;border-radius:999px;padding:.6rem 1.2rem;border:1px solid var(--gold-deep);background:var(--em);color:var(--ivory)}
+    button.alt{background:transparent;color:var(--em)}
+    button:hover{opacity:.9}
+    .row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}
+    ul{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;gap:.8rem}
+    li{padding:1rem;background:#fffdf7;border:1px solid rgba(168,134,63,.5)}
+    li b{display:block;font-size:1.05rem}
+    li code{display:block;margin:.3rem 0 .7rem;word-break:break-all;font-size:.85rem;color:#5b6b63}
+    li .btns{display:flex;gap:.5rem;flex-wrap:wrap}
+    li button{padding:.4rem .9rem;font-size:.9rem}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--em);color:var(--ivory);padding:.6rem 1.2rem;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+    .toast.on{opacity:1}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Pembuat Link Undangan</h1>
+  <p class="lead">Tulis satu nama tamu per baris. Untuk langsung membuka WhatsApp ke nomor tertentu, tulis <code>Nama | 08123456789</code>.</p>
+
+  <label for="base">Alamat undangan (setelah online)</label>
+  <input id="base" type="url" placeholder="https://username.github.io/walimatul-khitan-angga/">
+  <small>Diisi otomatis dari alamat halaman ini. Pastikan sesuai alamat situs yang sudah online.</small>
+
+  <label for="names">Daftar tamu</label>
+  <textarea id="names" placeholder="Bapak Ahmad&#10;Keluarga Besar Pak RT | 081234567890&#10;Ibu Siti"></textarea>
+
+  <label for="msg">Pesan WhatsApp</label>
+  <textarea id="msg"></textarea>
+  <small>Gunakan <code>{guest}</code> untuk nama tamu dan <code>{url}</code> untuk link personal.</small>
+
+  <div class="row">
+    <button id="gen" type="button">Buat link</button>
+    <button id="copyAll" class="alt" type="button">Salin semua link</button>
+  </div>
+
+  <ul id="out"></ul>
+</main>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script>
+(() => {
+  const C = window.INVITATION_CONFIG;
+  const $ = (s) => document.querySelector(s);
+  const base = $('#base'), names = $('#names'), msg = $('#msg'), out = $('#out');
+  base.value = C.share.siteUrl || (location.origin + location.pathname.replace(/generator\.html$/, ''));
+  msg.value = C.share.message;
+
+  function toast(t){ const n=$('#toast'); n.textContent=t; n.classList.add('on'); setTimeout(()=>n.classList.remove('on'),2000); }
+  async function copy(t){
+    try { await navigator.clipboard.writeText(t); toast('Tersalin'); }
+    catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast('Tersalin'); }
+  }
+  let links = [];
+
+  function build() {
+    out.replaceChildren(); links = [];
+    const root = base.value.trim().replace(/[?#].*$/, '');
+    names.value.split('\n').map(l => l.trim()).filter(Boolean).forEach((line) => {
+      const [n, phoneRaw] = line.split('|').map(s => s.trim());
+      if (!n) return;
+      const url = root + '?' + (C.guestParam || 'to') + '=' + encodeURIComponent(n);   // %20 untuk spasi
+      const text = msg.value.replace(/\{guest\}/g, n).replace(/\{url\}/g, url);
+      let phone = (phoneRaw || '').replace(/\D/g, '');
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);          // 08xx → 628xx (Indonesia)
+      const wa = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
+      links.push(n + ' — ' + url);
+
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = n;
+      const c = document.createElement('code'); c.textContent = url;
+      const row = document.createElement('div'); row.className = 'btns';
+      const bCopy = document.createElement('button'); bCopy.className='alt'; bCopy.type='button'; bCopy.textContent='Salin link';
+      bCopy.onclick = () => copy(url);
+      const bWa = document.createElement('button'); bWa.type='button'; bWa.textContent = phone ? 'Kirim ke WhatsApp' : 'Bagikan lewat WhatsApp';
+      bWa.onclick = () => window.open(wa, '_blank', 'noopener');
+      row.append(bCopy, bWa); li.append(b, c, row); out.append(li);
+    });
+    if (!links.length) toast('Tulis minimal satu nama tamu');
+  }
+  $('#gen').onclick = build;
+  $('#copyAll').onclick = () => { if (!links.length) build(); if (links.length) copy(links.join('\n')); };
+})();
+</script>
+</body>
+</html>
