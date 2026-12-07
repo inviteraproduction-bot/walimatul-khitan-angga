@@ -40,7 +40,7 @@ window.INVITATION_CONFIG = {
     /* Google Maps.
        - Cara terbaik: buka lokasi di Google Maps → Bagikan → Salin link → tempel di mapsUrl.
        - Jika mapsUrl dikosongkan, tombol memakai pencarian alamat di atas. */
-    mapsUrl: "",
+    mapsUrl: "https://maps.app.goo.gl/KRrhtTMg3xLUihAJ8",
 
     calendarTitle: "Walimatul Khitan Angga Pratama",
     calendarDescription: "Undangan acara tasyakuran Walimatul Khitan Angga Pratama, putra dari Bpk Burhan (Anggok) dan Ibu Wiwin Anita Sari."
@@ -69,17 +69,18 @@ window.INVITATION_CONFIG = {
   /* ---------- Hadiah & tanda kasih (ganti XXX) ---------- */
   gift: {
     accounts: [
-      { bank: "XXX", number: "XXX", holder: "XXX" }
+      { bank: "BCA", number: "7870711896", holder: "Wiwin" },
+      { bank: "BCA", number: "857540971", holder: "Burhan" }
       // Tambah rekening lain dengan menyalin baris di atas, contoh:
       // , { bank: "BRI", number: "1234567890", holder: "Nama Pemilik" }
     ],
-    address: "XXX"
+    address: "Dusun II, Desa Solok RT.07, Kumpeh Ulu, Muaro Jambi"
   },
 
   /* ---------- Google Apps Script (RSVP & ucapan) ----------
      Tempel URL Web App (berakhiran /exec) di sini setelah deploy.
      Selama kosong, form RSVP menampilkan pesan "belum terhubung". */
-  appsScriptUrl: "",
+  appsScriptUrl: "https://script.google.com/macros/s/AKfycbzQYKfoypMyKFsdriUl6JYVMLcvDXWlO0wLn_pd5LE/dev",
 
   // Berapa detik sekali daftar ucapan diperbarui otomatis.
   wishesRefreshSeconds: 30,
